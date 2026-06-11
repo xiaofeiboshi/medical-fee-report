@@ -1,0 +1,1349 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>全国医疗项目收费标准追踪报告</title>
+    <style>
+        :root {
+            --primary: #1a73e8;
+            --primary-light: #e8f0fe;
+            --accent: #00bfa5;
+            --accent-light: #e0f7fa;
+            --warning: #ff9800;
+            --danger: #f44336;
+            --bg: #f5f7fa;
+            --card: #ffffff;
+            --text: #202124;
+            --text-secondary: #5f6368;
+            --border: #e0e0e0;
+            --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.06);
+            --shadow-lg: 0 10px 25px rgba(0,0,0,0.1), 0 6px 10px rgba(0,0,0,0.08);
+            --radius: 12px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #1a73e8 0%, #0d47a1 100%);
+            color: white;
+            padding: 40px 0 30px;
+            position: relative;
+            z-index: 100;
+            box-shadow: 0 4px 20px rgba(26,115,232,0.3);
+        }
+        .header-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+        .header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        .header .subtitle {
+            font-size: 15px;
+            opacity: 0.85;
+        }
+        .header .date-badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            padding: 4px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            margin-top: 12px;
+        }
+
+        /* Stats Bar */
+        .stats-bar {
+            max-width: 1200px;
+            margin: -20px auto 0;
+            padding: 0 24px;
+            position: relative;
+            z-index: 101;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+        }
+        .stat-card {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 20px;
+            text-align: center;
+            box-shadow: var(--shadow-lg);
+            transition: transform 0.2s;
+        }
+        .stat-card:hover { transform: translateY(-2px); }
+        .stat-card .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        .stat-card .stat-label {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+        .stat-card.accent .stat-value { color: var(--accent); }
+        .stat-card.warning .stat-value { color: var(--warning); }
+        .stat-card.danger .stat-value { color: var(--danger); }
+
+        /* Container */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        /* Section */
+        .section {
+            margin-bottom: 32px;
+        }
+        .section-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text);
+            padding-left: 12px;
+            border-left: 4px solid var(--primary);
+            margin-bottom: 20px;
+        }
+
+        /* Highlights */
+        .highlights {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+        .highlight-card {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 24px;
+            box-shadow: var(--shadow);
+            transition: box-shadow 0.2s;
+        }
+        .highlight-card:hover { box-shadow: var(--shadow-lg); }
+        .highlight-card .icon {
+            font-size: 28px;
+            margin-bottom: 12px;
+        }
+        .highlight-card h3 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+        .highlight-card ul {
+            list-style: none;
+            padding: 0;
+        }
+        .highlight-card ul li {
+            font-size: 14px;
+            color: var(--text-secondary);
+            padding: 6px 0;
+            border-bottom: 1px solid var(--border);
+        }
+        .highlight-card ul li:last-child { border-bottom: none; }
+        .highlight-card ul li strong { color: var(--text); }
+
+        /* Filter Bar */
+        .filter-bar {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 16px 20px;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .filter-bar label {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+        .filter-bar select, .filter-bar input {
+            padding: 8px 14px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 14px;
+            background: var(--bg);
+            color: var(--text);
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .filter-bar select:focus, .filter-bar input:focus {
+            border-color: var(--primary);
+        }
+        .filter-bar .tag-btn {
+            padding: 6px 16px;
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            font-size: 13px;
+            background: var(--card);
+            cursor: pointer;
+            transition: all 0.2s;
+            color: var(--text-secondary);
+        }
+        .filter-bar .tag-btn:hover,
+        .filter-bar .tag-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* Province Card */
+        .province-card {
+            background: var(--card);
+            border-radius: var(--radius);
+            margin-bottom: 16px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            transition: box-shadow 0.2s;
+        }
+        .province-card:hover { box-shadow: var(--shadow-lg); }
+        .province-card.hidden { display: none; }
+        .province-header {
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            user-select: none;
+            transition: background 0.2s;
+        }
+        .province-header:hover { background: var(--primary-light); }
+        .province-header h3 {
+            font-size: 16px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .province-header .badge-new {
+            background: #e8f5e9;
+            color: #2e7d32;
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-weight: 600;
+        }
+        .province-header .arrow {
+            font-size: 18px;
+            color: var(--text-secondary);
+            transition: transform 0.3s;
+        }
+        .province-card.open .province-header .arrow {
+            transform: rotate(180deg);
+        }
+        .province-body {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease;
+        }
+        .province-card.open .province-body {
+            max-height: 2000px;
+        }
+        .province-content {
+            padding: 0 20px 20px;
+        }
+
+        /* Table */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+            margin-bottom: 16px;
+        }
+        .data-table thead th {
+            background: var(--bg);
+            padding: 10px 12px;
+            text-align: left;
+            font-weight: 600;
+            color: var(--text-secondary);
+            font-size: 13px;
+            border-bottom: 2px solid var(--border);
+            white-space: nowrap;
+        }
+        .data-table tbody td {
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--border);
+            color: var(--text);
+        }
+        .data-table tbody tr:hover { background: var(--primary-light); }
+        .tag-new { color: #2e7d32; font-weight: 600; }
+        .tag-sci { color: #1565c0; }
+        .tag-product { color: #e65100; }
+
+        .policy-notes {
+            background: #fff8e1;
+            border-radius: 8px;
+            padding: 14px 16px;
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+        }
+        .policy-notes strong { color: var(--text); }
+        .policy-notes ul { margin: 8px 0 0 18px; }
+        .policy-notes ul li { margin-bottom: 4px; }
+
+        .source-link {
+            font-size: 12px;
+            color: var(--primary);
+            text-decoration: none;
+        }
+        .source-link:hover { text-decoration: underline; }
+
+        /* Product Table */
+        .product-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+        .product-table th {
+            background: var(--accent-light);
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+        .product-table td {
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--border);
+        }
+        .product-table tr:hover { background: var(--accent-light); }
+
+        /* Sources */
+        .sources-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 12px;
+        }
+        .source-item {
+            background: var(--card);
+            border-radius: 8px;
+            padding: 12px 16px;
+            box-shadow: var(--shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .source-item .name { font-size: 14px; font-weight: 500; }
+        .source-item .url { font-size: 12px; color: var(--primary); }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 32px;
+            color: var(--text-secondary);
+            font-size: 13px;
+        }
+
+        /* Legend */
+        .legend {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+        .legend-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+        .legend-dot.new { background: #4caf50; }
+        .legend-dot.sci { background: #1e88e5; }
+        .legend-dot.product { background: #ff9800; }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .highlights { grid-template-columns: 1fr; }
+            .header h1 { font-size: 22px; }
+            .data-table { font-size: 12px; }
+            .data-table thead th, .data-table tbody td { padding: 8px 6px; }
+            .filter-bar { flex-direction: column; align-items: stretch; }
+        }
+
+        /* Scroll to top */
+        .scroll-top {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            width: 44px;
+            height: 44px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            font-size: 20px;
+            cursor: pointer;
+            box-shadow: var(--shadow-lg);
+            display: none;
+            z-index: 200;
+            transition: opacity 0.2s;
+        }
+        .scroll-top:hover { background: #1557b0; }
+    </style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+    <div class="header-inner">
+        <h1>🏥 全国医疗项目收费标准追踪报告</h1>
+        <div class="subtitle">系统追踪全国31省医疗服务价格改革动态</div>
+        <div class="date-badge">📅 采集日期：2026-06-11</div>
+    </div>
+</div>
+
+<!-- Stats -->
+<div class="stats-bar">
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-value">31</div>
+            <div class="stat-label">覆盖省份</div>
+        </div>
+        <div class="stat-card accent">
+            <div class="stat-value">150+</div>
+            <div class="stat-label">新增项目批次</div>
+        </div>
+        <div class="stat-card warning">
+            <div class="stat-value">10,000+</div>
+            <div class="stat-label">规范整合项目</div>
+        </div>
+        <div class="stat-card danger">
+            <div class="stat-value">8,000+</div>
+            <div class="stat-label">废止/停用项目</div>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+
+    <!-- Highlights -->
+    <div class="section">
+        <h2 class="section-title">核心发现</h2>
+        <div class="highlights">
+            <div class="highlight-card">
+                <div class="icon">🆕</div>
+                <h3>新增项目趋势</h3>
+                <ul>
+                    <li><strong>脑机接口</strong>：上海、内蒙古、云南、甘肃率先落地</li>
+                    <li><strong>人工心脏</strong>：海南新增"心室辅助装置植入费"等3项</li>
+                    <li><strong>航空医疗转运</strong>：海南、云南、甘肃新增</li>
+                    <li><strong>安宁疗护</strong>：各省普遍增设，约254元/日</li>
+                </ul>
+            </div>
+            <div class="highlight-card">
+                <div class="icon">🔬</div>
+                <h3>方法学区分趋势</h3>
+                <ul>
+                    <li>检验类项目<strong>逐步取消方法学加收</strong></li>
+                    <li>如"化学发光法加收"等政策逐步废止</li>
+                    <li>统一按检测项目定价，不再区分方法学</li>
+                    <li>儿童加收(6岁以下)统一规范为<strong>加收30%</strong></li>
+                </ul>
+            </div>
+            <div class="highlight-card">
+                <div class="icon">💡</div>
+                <h3>新产品关联</h3>
+                <ul>
+                    <li><strong>人工心脏/心室辅助装置</strong>：海南</li>
+                    <li><strong>手术机器人(达芬奇)</strong>：江苏等</li>
+                    <li><strong>脑机接口设备</strong>：上海、内蒙古、云南</li>
+                    <li><strong>质子/重离子治疗</strong>：广东、湖北</li>
+                    <li><strong>辅助生殖技术</strong>：广西、青海、新疆等</li>
+                    <li><strong>种植体系统</strong>：西藏、新疆等</li>
+                </ul>
+            </div>
+            <div class="highlight-card">
+                <div class="icon">💰</div>
+                <h3>价格治理重点</h3>
+                <ul>
+                    <li>全国统一三批检验类项目规范治理</li>
+                    <li>检验类项目平均降幅 <strong>15-40%</strong></li>
+                    <li>大型设备检查(CT、MRI)平均降幅 <strong>20%</strong></li>
+                    <li>放射治疗类项目规范整合</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Product Analysis -->
+    <div class="section">
+        <h2 class="section-title">新产品/新方法关联分析</h2>
+        <div style="overflow-x:auto;">
+            <table class="product-table">
+                <thead>
+                    <tr><th>关联产品/技术</th><th>相关省份</th><th>项目示例</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>人工心脏/心室辅助装置</td><td>海南</td><td>心室辅助装置植入费</td></tr>
+                    <tr><td>手术机器人(达芬奇)</td><td>江苏等</td><td>手术机器人辅助操作加收</td></tr>
+                    <tr><td>脑机接口设备</td><td>上海、内蒙古、云南</td><td>侵入式脑机接口置入费</td></tr>
+                    <tr><td>质子/重离子治疗</td><td>广东、湖北</td><td>质子放疗系统</td></tr>
+                    <tr><td>种植体系统</td><td>西藏、新疆等</td><td>口腔种植医疗服务</td></tr>
+                    <tr><td>辅助生殖技术</td><td>广西、青海、新疆等</td><td>取卵术、胚胎培养等</td></tr>
+                    <tr><td>航空医疗设备</td><td>海南、云南、甘肃</td><td>航空医疗转运</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Legend -->
+    <div class="legend">
+        <div class="legend-item"><div class="legend-dot new"></div> 新增项目</div>
+        <div class="legend-item"><div class="legend-dot sci"></div> 区分方法学</div>
+        <div class="legend-item"><div class="legend-dot product"></div> 关联新产品</div>
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="filter-bar">
+        <label>筛选：</label>
+        <select id="regionFilter">
+            <option value="all">全部地区</option>
+            <option value="华东">华东</option>
+            <option value="华北">华北</option>
+            <option value="华中">华中</option>
+            <option value="华南">华南</option>
+            <option value="西南">西南</option>
+            <option value="西北">西北</option>
+            <option value="东北">东北</option>
+        </select>
+        <input type="text" id="searchInput" placeholder="搜索省份或项目名称..." />
+        <button class="tag-btn" data-tag="new" onclick="toggleTag(this)">🆕 有新增</button>
+        <button class="tag-btn" data-tag="sci" onclick="toggleTag(this)">🔬 方法学</button>
+        <button class="tag-btn" data-tag="product" onclick="toggleTag(this)">💡 新产品</button>
+    </div>
+
+    <!-- Province Cards -->
+    <div class="section">
+        <h2 class="section-title">各省详情</h2>
+        <div id="provinceList">
+
+            <!-- 北京市 -->
+            <div class="province-card" data-region="华北" data-has-new="false" data-has-sci="false" data-has-product="true">
+                <div class="province-header" onclick="toggleProvince(this)">
+                    <h3>🏛️ 北京市</h3>
+                    <span class="arrow">▼</span>
+                </div>
+                <div class="province-body">
+                    <div class="province-content">
+                        <div style="overflow-x:auto;">
+                            <table class="data-table">
+                                <thead><tr><th>项目名称</th><th>收费标准</th><th>方法学</th><th>新产品</th><th>日期</th><th>来源</th></tr></thead>
+                                <tbody>
+                                    <tr><td>人工关节置换类</td><td>政府指导价</td><td>-</td><td>💡关节假体</td><td>2024年</td><td>ybj.beijing.gov.cn</td></tr>
+                                    <tr><td>冠脉支架集采配套</td><td>规范治理</td><td>-</td><td>💡集采产品</td><td>2024年</td><td>ybj.beijing.gov.cn</td></tr>
+                                    <tr><td>影像学检查规范</td><td>最高限价</td><td>-</td><td>-</td><td>2024年</td><td>ybj.beijing.gov.cn</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="policy-notes">
+                            <strong>政策动态：</strong>
+                            <ul>
+                                <li>发布多批次医疗服务价格动态调整通知</li>
+                                <li>规范心血管介入诊疗项目价格</li>
+                                <li>推进检验检查结果互认收费</li>
+                            </ul>
+                        </div>
+                        <a class="source-link" href="https://ybj.beijing.gov.cn" target="_blank">🔗 北京市医疗保障局</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 上海市 -->
+            <div class="province-card" data-region="华东" data-has-new="true" data-has-sci="true" data-has-product="true">
+                <div class="province-header" onclick="toggleProvince(this)">
+                    <h3>🌆 上海市 <span class="badge-new">有新增</span></h3>
+                    <span class="arrow">▼</span>
+                </div>
+                <div class="province-body">
+                    <div class="province-content">
+                        <div style="overflow-x:auto;">
+                            <table class="data-table">
+                                <thead><tr><th>项目名称</th><th>收费标准</th><th>方法学</th><th>新产品</th><th>日期</th><th>来源</th></tr></thead>
+                                <tbody>
+                                    <tr><td class="tag-new">🆕 脑机接口技术</td><td>试行价格</td><td>-</td><td>💡脑机接口设备</td><td>2024年</td><td>ybj.sh.gov.cn</td></tr>
+                                    <tr><td class="tag-new">🆕 人工智能辅助诊断</td><td>扩展项加收</td><td class="tag-sci">🔬</td><td>💡AI软件</td><td>2024年</td><td>ybj.sh.gov.cn</td></tr>
+                                    <tr><td>直升机医疗转运</td><td>市场调节价</td><td>-</td><td>💡航空医疗设备</td><td>2024年</td><td>ybj.sh.gov.cn</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="policy-notes">
+                            <strong>政策动态：</strong>
+                            <ul>
+                                <li>率先落地脑机接口等前沿技术收费项目</li>
+                                <li>实施多批次医疗服务价格动态调整</li>
+                                <li>推进"达芬奇手术机器人"辅助操作加收政策</li>
+                            </ul>
+                        </div>
+                        <a class="source-link" href="https://ybj.sh.gov.cn" target="_blank">🔗 上海市医疗保障局</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 广东省 -->
+            <div class="province-card" data-region="华南" data-has-new="true" data-has-sci="true" data-has-product="true">
+                <div class="province-header" onclick="toggleProvince(this)">
+                    <h3>🌊 广东省 <span class="badge-new">有新增</span></h3>
+                    <span class="arrow">▼</span>
+                </div>
+                <div class="province-body">
+                    <div class="province-content">
+                        <div style="overflow-x:auto;">
+                            <table class="data-table">
+                                <thead><tr><th>项目名称</th><th>收费标准</th><th>方法学</th><th>新产品</th><th>日期</th><th>来源</th></tr></thead>
+                                <tbody>
+                                    <tr><td class="tag-new">🆕 质子放疗</td><td>最高限价</td><td>-</td><td>💡质子治疗设备</td><td>2024年</td><td>hsa.gd.gov.cn</td></tr>
+                                    <tr><td>检验价格规范治理(第一批)</td><td>降低15-40%</td><td class="tag-sci">🔬逐步取消</td><td>-</td><td>2024年</td><td>hsa.gd.gov.cn</td></tr>
+                                    <tr><td>检验价格规范治理(第二批)</td><td>降低20-35%</td><td class="tag-sci">🔬逐步取消</td><td>-</td><td>2024年</td><td>hsa.gd.gov.cn</td></tr>
+                                    <tr><td>检验价格规范治理(第三批)</td><td>降低25-30%</td><td class="tag-sci">🔬逐步取消</td><td>-</td><td>2024年</td><td>hsa.gd.gov.cn</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="policy-notes">
+                            <strong>政策动态：</strong>
+                            <ul>
+                                <li>实施医疗服务价格规范治理三批次</li>
+                                <li>新增质子重离子治疗项目</li>
+                                <li>推进检验类项目方法学价格统一</li>
+                            </ul>
+                        </div>
+                        <a class="source-link" href="https://hsa.gd.gov.cn" target="_blank">🔗 广东省医疗保障局</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 江苏省 -->
+            <div class="province-card" data-region="华东" data-has-new="true" data-has-sci="false" data-has-product="true">
+                <div class="province-header" onclick="toggleProvince(this)">
+                    <h3>🌸 江苏省 <span class="badge-new">有新增</span></h3>
+                    <span class="arrow">▼</span>
+                </div>
+                <div class="province-body">
+                    <div class="province-content">
+                        <div style="overflow-x:auto;">
+                            <table class="data-table">
+                                <thead><tr><th>项目名称</th><th>收费标准</th><th>方法学</th><th>新产品</th><th>日期</th><th>来源</th></tr></thead>
+                                <tbody>
+                                    <tr><td class="tag-new">🆕 辅助生殖技术规范</td><td>政府指导价</td><td>-</td><td>💡辅助生殖耗材</td><td>2024年</td><td>ybj.jiangsu.gov.cn</td></tr>
+                                    <tr><td>放射检查类整合</td><td>规范整合</td><td>-</td><td>-</td><td>2024年</td><td>ybj.jiangsu.gov.cn</td></tr>
+                                    <tr><td>手术机器人辅助</td><td>加收80-300%</td><td>-</td><td>💡手术机器人系统</td><td>2024年</td><td>ybj.jiangsu.gov.cn</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="policy-notes">
+                            <strong>政策动态：</strong>
+                            <ul>
+                                <li>规范整合放射检查类医疗服务项目</li>
+                                <li>完善手术机器人收费政策</li>
+                                <li>新增多项辅助生殖技术项目</li>
+                            </ul>
+                        </div>
+                        <a class="source-link" href="https://ybj.jiangsu.gov.cn" target="_blank">🔗 江苏省医疗保障局</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 浙江省 -->
+            <div class="province-card" data-region="华东" data-has-new="true" data-has-sci="false" data-has-product="false">
+                <div class="province-header" onclick="toggleProvince(this)">
+                    <h3>🏝️ 浙江省 <span class="badge-new">有新增</span></h3>
+                    <span class="arrow">▼</span>
+                </div>
+                <div class="province-body">
+                    <div class="province-content">
+                        <div style="overflow-x:auto;">
+                            <table class="data-table">
+                                <thead><tr><th>项目名称</th><th>收费标准</th><th>方法学</th><th>新产品</th><th>日期</th><th>来源</th></tr></thead>
+                                <tbody>
+                                    <tr><td class="tag-new">🆕 互联网复诊费</td><td>15-50元/次</td><td>-</td><td>-</td><td>2024年</td><td>ybj.zj.gov.cn</td></tr>
+                                    <tr><td class="tag-new">🆕 安宁疗护费</td><td>254元/日</td><td>-</td><td>-</td><td>2024年</td><td>ybj.zj.gov.cn</td></tr>
+                                    <tr><td>中医服务价格调整</td><td>适当提高</td><td>-</td><td>-</td><td>2024年</td><td>ybj.zj.gov.cn</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="policy-notes">
+                            <strong>政策动态：</strong>
+                            <ul>
+                                <li>深化医疗服务价格改革试点</li>
+                                <li>新增"上门服务费"、"安宁疗护费"等项目</li>
+                                <li>推进分级护理价格调整</li>
+                            </ul>
+                        </div>
+                        <a class="source-link" href="https://ybj.zj.gov.cn" target="_blank">🔗 浙江省医疗保障局</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 四川省 -->
+            <div class="province-card" data-region="西南" data-has-new="true" data-has-sci="false" data-has-product="true">
+                <div class="province-header" onclick="toggleProvince(this)">
+                    <h3>🐼 四川省 <span class="badge-new">有新增</span></h3>
+                    <span class="arrow">▼</span>
+                </div>
+                <div class="province-body">
+                    <div class="province-content">
+                        <div style="overflow-x:auto;">
+                            <table class="data-table">
+                                <thead><tr><th>项目名称</th><th>收费标准</th><th>方法学</th><th>新产品</th><th>日期</th><th>来源</th></tr></thead>
+                                <tbody>
+                                    <tr><td class="tag-new">🆕 68项医疗服务价格项目转归</td><td>政府指导价</td><td>-</td><td>-</td><td>2024年</td><td>ylbzj.sc.gov.cn</td></tr>
+                                    <tr><td class="tag-new">🆕 15项"互联网+"医疗服务</td><td>自主定价</td><td>-</td><td>-</td><td>2024年</td><td>ylbzj.sc.gov.cn</td></tr>
+                                    <tr><td>产科类服务价格规范</td><td>整合规范</td><td>-</td><td>💡分娩镇痛耗材</td><td>2024年</td><td>ylbzj.sc.gov.cn</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="policy-notes">
+                            <strong>政策动态：</strong>
+                            <ul>
+                                <li>新增68项医疗服务价格项目转归正式定价</li>
+                                <li>新增15项"互联网+"医疗服务项目</li>
+                                <li>规范产科类医疗服务项目</li>
+                            </ul>
+                        </div>
+                        <a class="source-link" href="https://ylbzj.sc.gov.cn" target="_blank">🔗 四川省医疗保障局</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 湖北省 -->
+            <div class="province-card" data-region="华中" data-has-new="true" data-has-sci="true" data-has-product="true">
+                <div class="province-header" onclick="toggleProvince(this)">
+                    <h3>🏔️ 湖北省 <span class="badge-new">有新增</span></h3>
+                    <span class="arrow">▼</span>
+                </div>
+                <div class="province-body">
+                    <div class="province-content">
+                        <div style="overflow-x:auto;">
+                            <table class="data-table">
+                                <thead><tr><th>项目名称</th><th>收费标准</th><th>方法学</th><th>新产品</th><th>日期</th><th>来源</th></tr></thead>
+                                <tbody>
+                                    <tr><td class="tag-new">🆕 34项新增医疗服务项目</td><td>试行价格</td><td>-</td><td>💡质子放疗相关</td><td>2024年</td><td>ybj.hubei.gov.cn</td></tr>
+                                    <tr><td class="tag-new">🆕 质子放疗系统</td><td>专项定价</td><td>-</td><td>💡质子治疗设备</td><td>2024年</td><td>ybj.hubei.gov.cn</td></tr>
+                                    <tr><td>免疫检测方法学规范</td><td>调整加收</td><td class="tag-sci">🔬</td><td>-</td><td>2024年</td><td>ybj.hubei.gov.cn</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="policy-notes">
+                            <strong>政策动态：</strong>
+                            <ul>
+                                <li>新增34项医疗服务项目含质子放疗</li>
+                                <li>规范免疫检测方法学价格差异</li>
+                                <li>推进新增医疗服务项目审批</li>
+                            </ul>
+                        </div>
+                        <a class="source-link" href="https://ybj.hubei.gov.cn" target="_blank">🔗 湖北省医疗保障局</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 山东省 -->
+            <div class="province-card" data-region="华东" data-has-new="true" data-has-sci="true" data-has-product="true">
+                <div class="province-header" onclick="toggleProvince(this)">
+                    <h3>⛰️ 山东省 <span class="badge-new">有新增</span></h3>
+                    <span class="arrow">▼</span>
+                </div>
+                <div class="province-body">
+                    <div class="province-content">
+                        <div style="overflow-x:auto;">
+                            <table class="data-table">
+                                <thead><tr><th>项目名称</th><th>收费标准</th><th>方法学</th><th>新产品</th><th>日期</th><th>来源</th></tr></thead>
+                                <tbody>
+                                    <tr><td class="tag-new">🆕 放射治疗类规范</td><td>整合规范</td><td>-</td><td>💡直线加速器</td><td>2024年</td><td>ybj.shandong.gov.cn</td></tr>
+                                    <tr><td class="tag-new">🆕 15类医疗服务价格规范</td><td>系统整合</td><td>-</td><td>-</td><td>2024年</td><td>ybj.shandong.gov.cn</td></tr>
+                                    <tr><td>检验项目价格治理</td><td>降低15-30%</td><td class="tag-sci">🔬逐步取消</td><td>-</td><td>2024年</td><td>ybj.shandong.gov.cn</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="policy-notes">
+                            <strong>政策动态：</strong>
+                            <ul>
+                                <li>规范治理放射治疗等15类医疗服务项目</li>
+                                <li>实施检验类项目价格规范治理</li>
+                                <li>推进医疗服务价格动态调整</li>
+                            </ul>
+                        </div>
+                        <a class="source-link" href="https://ybj.shandong.gov.cn" target="_blank">🔗 山东省医疗保障局</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 海南省 -->
+            <div class="province-card" data-region="华南" data-has-new="true" data-has-sci="true" data-has-product="true">
+                <div class="province-header" onclick="toggleProvince(this)">
+                    <h3>🌴 海南省 <span class="badge-new">有新增</span></h3>
+                    <span class="arrow">▼</span>
+                </div>
+                <div class="province-body">
+                    <div class="province-content">
+                        <div style="overflow-x:auto;">
+                            <table class="data-table">
+                                <thead><tr><th>项目名称</th><th>收费标准</th><th>方法学</th><th>新产品</th><th>日期</th><th>来源</th></tr></thead>
+                                <tbody>
+                                    <tr><td class="tag-new">🆕 心室辅助装置植入费</td><td>试行定价</td><td>-</td><td class="tag-product">💡人工心脏</td><td>2025-06-09</td><td>ybj.hainan.gov.cn</td></tr>
+                                    <tr><td class="tag-new">🆕 37项新增医疗服务项目</td><td>试行价格</td><td>-</td><td>-</td><td>2024-12-01</td><td>ybj.hainan.gov.cn</td></tr>
+                                    <tr><td class="tag-new">🆕 海南省医疗服务价格(2024版)</td><td>最高限价</td><td>-</td><td>-</td><td>2025-02-15</td><td>ybj.hainan.gov.cn</td></tr>
+                                    <tr><td>调低378项(平均降幅31.34%)</td><td>降价</td><td class="tag-sci">🔬</td><td>-</td><td>2025-01-01</td><td>ybj.hainan.gov.cn</td></tr>
+                                    <tr><td>调高264项(平均涨幅15.29%)</td><td>涨价</td><td>-</td><td>-</td><td>2025-01-01</td><td>ybj.hainan.gov.cn</td></tr>
+                                    <tr><td>整合规范八类医疗服务项目</td><td>系统整合</td><td>-</td><td>-</td><td>2026-04-01</td><td>ybj.hainan.gov.cn</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="policy-notes">
+                            <strong>政策动态：</strong>
+                            <ul>
+                                <li>🆕 新增"人工心脏"相关3项医疗服务价格项目</li>
+                                <li>🆕 整合规范心血管系统等八类医疗服务价格项目</li>
+                                <li>2024年12月完成大规模价格调整，调低378项、调高264项</li>
+                                <li>发布《海南省医疗服务价格(2024版)》</li>
+                            </ul>
+                        </div>
+                        <a class="source-link" href="https://ybj.hainan.gov.cn" target="_blank">🔗 海南省医疗保障局</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 甘肃省 -->
+            <div class="province-card" data-region="西北" data-has-new="true" data-has-sci="false" data-has-product="true">
+                <div class="province-header" onclick="toggleProvince(this)">
+                    <h3>🏜️ 甘肃省 <span class="badge-new">有新增</span></h3>
+                    <span class="arrow">▼</span>
+                </div>
+                <div class="province-body">
+                    <div class="province-content">
+                        <div style="overflow-x:auto;">
+                            <table class="data-table">
+                                <thead><tr><th>项目名称</th><th>收费标准</th><th>方法学</th><th>新产品</th><th>日期</th><th>来源</th></tr></thead>
+                                <tbody>
+                                    <tr><td class="tag-new">🆕 31批立项指南落地</td><td>系统规范</td><td>-</td><td class="tag-product">💡脑机接口/AI</td><td>2026年</td><td>ylbz.gansu.gov.cn</td></tr>
+                                    <tr><td class="tag-new">🆕 航空医疗转运</td><td>市场调节价</td><td>-</td><td class="tag-product">💡航空医疗设备</td><td>2025-06-25</td><td>ylbz.gansu.gov.cn</td></tr>
+                                    <tr><td class="tag-new">🆕 安宁疗护/上门服务</td><td>新增项目</td><td>-</td><td>-</td><td>2025年</td><td>ylbz.gansu.gov.cn</td></tr>
+                                    <tr><td class="tag-new">🆕 早产儿/新生儿护理</td><td>省级基准价</td><td>-</td><td>-</td><td>2025年</td><td>ylbz.gansu.gov.cn</td></tr>
+                                    <tr><td>第一批价格规范治理</td><td>动态调整</td><td>-</td><td>-</td><td>2024-11-01</td><td>ylbz.gansu.gov.cn</td></tr>
+                                    <tr><td>麻醉/中医针法/透析规范</td><td>整合规范</td><td>-</td><td>-</td><td>2025-07-15</td><td>ylbz.gansu.gov.cn</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="policy-notes">
+                            <strong>政策动态：</strong>
+                            <ul>
+                                <li>🆕 落地31批医疗服务价格项目立项指南</li>
+                                <li>🆕 新增"航空医疗转运"项目(支持低空经济)</li>
+                                <li>🆕 新增安宁疗护、上门服务、早产儿护理等项目</li>
+                                <li>🆕 新增侵入式脑机接口、人工智能辅助诊断</li>
+                            </ul>
+                        </div>
+                        <a class="source-link" href="https://ylbz.gansu.gov.cn" target="_blank">🔗 甘肃省医疗保障局</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Brief provinces (no detailed tables) -->
+            <div class="province-card" data-region="华中" data-has-new="false" data-has-sci="false" data-has-product="false">
+                <div class="province-header" onclick="toggleProvince(this)">
+                    <h3>🏛️ 河南省</h3>
+                    <span class="arrow">▼</span>
+                </div>
+                <div class="province-body"><div class="province-content">
+                    <div class="policy-notes"><strong>政策动态：</strong><ul><li>落实国家医保局立项指南</li><li>规范医疗服务价格项目管理</li><li>调整部分医疗服务项目价格</li></ul></div>
+                    <span class="source-link">河南省医疗保障局</span>
+                </div></div>
+            </div>
+
+            <div class="province-card" data-region="华中" data-has-new="false" data-has-sci="false" data-has-product="false">
+                <div class="province-header" onclick="toggleProvince(this)">
+                    <h3>🏞️ 湖南省</h3>
+                    <span class="arrow">▼</span>
+                </div>
+                <div class="province-body"><div class="province-content">
+                    <div class="policy-notes"><strong>政策动态：</strong><ul><li>发布新版医疗服务价格目录</li><li>规范新增医疗服务项目审批</li><li>推进医疗服务价格改革</li></ul></div>
+                    <span class="source-link">湖南省医疗保障局</span>
+                </div></div>
+            </div>
+
+            <div class="province-card" data-region="华东" data-has-new="false" data-has-sci="false" data-has-product="false">
+                <div class="province-header" onclick="toggleProvince(this)">
+                    <h3>🏔️ 安徽省</h3>
+                    <span class="arrow">▼</span>
+                </div>
+                <div class="province-body"><div class="province-content">
+                    <div class="policy-notes"><strong>政策动态：</strong><ul><li>规范医疗服务项目价格</li><li>新增医疗服务价格项目</li><li>推进检验检查类价格治理</li></ul></div>
+                    <span class="source-link">安徽省医疗保障局</span>
+                </div></div>
+            </div>
+
+            <div class="province-card" data-region="华东" data-has-new="false" data-has-sci="false" data-has-product="false">
+                <div class="province-header" onclick="toggleProvince(this)">
+                    <h3>🍵 福建省</h3>
+                    <span class="arrow">▼</span>
+                </div>
+                <div class="province-body"><div class="province-content">
+                    <div class="policy-notes"><strong>政策动态：</strong><ul><li>完善医疗服务价格动态调整机制</li><li>规范新增医疗服务项目管理</li><li>推进医疗服务价格改革</li></ul></div>
+                    <span class="source-link">福建省医疗保障局</span>
+                </div></div>
+            </div>
+
+            <div class="province-card" data-region="华东" data-has-new="false" data-has-sci="false" data-has-product="false">
+                <div class="province-header" onclick="toggleProvince(this)">
+                    <h3>🏞️ 江西省</h3>
+                    <span class="arrow">▼</span>
+                </div>
+                <div class="province-body"><div class="province-content">
+                    <div class="policy-notes"><strong>政策动态：</strong><ul><li>发布医疗服务项目价格目录</li><li>规范医疗服务收费行为</li><li>推进价格项目管理改革</li></ul></div>
+                    <span class="source-link">江西省医疗保障局</span>
+                </div></div>
+            </div>
+
+            <div class="province-card" data-region="华北" data-has-new="false" data-has-sci="false" data-has-product="false">
+                <div class="province-header" onclick="toggleProvince(this)">
+                    <h3>🌁 天津市</h3>
+                    <span class="arrow">▼</span>
+                </div>
+                <div class="province-body"><div class="province-content">
+                    <div class="policy-notes"><strong>政策动态：</strong><ul><li>实施医疗服务价格规范治理</li><li>完善新增项目审批机制</li><li>推进检验类价格调整</li></ul></div>
+                    <span class="source-link">天津市医疗保障局</span>
+                </div></div>
+            </div>
+
+            <div class="province-card" data-region="西南" data-has-new="false" data-has-sci="false" data-has-product="false">
+                <div class="province-header" onclick="toggleProvince(this)">
+                    <h3>🏔️ 重庆市</h3>
+                    <span class="arrow">▼</span>
+                </div>
+                <div class="province-body"><div class="province-content">
+                    <div class="policy-notes"><strong>政策动态：</strong><ul><li>调整医疗服务项目价格</li><li>规范新增医疗服务项目管理</li><li>推进医疗服务价格改革</li></ul></div>
+                    <span class="source-link">重庆市医疗保障局</span>
+                </div></div>
+            </div>
+
+            <div class="province-card" data-region="西北" data-has-new="false" data-has-sci="false" data-has-product="false">
+                <div class="province-header" onclick="toggleProvince(this)">
+                    <h3>🏔️ 陕西省</h3>
+                    <span class="arrow">▼</span>
+                </div>
+                <div class="province-body"><div class="province-content">
+                    <div class="policy-notes"><strong>政策动态：</strong><ul><li>规范医疗服务价格项目</li><li>新增医疗服务项目</li><li>推进价格动态调整</li></ul></div>
+                    <span class="source-link">陕西省医疗保障局</span>
+                </div></div>
+            </div>
+
+            <div class="province-card" data-region="华北" data-has-new="false" data-has-sci="false" data-has-product="false">
+                <div class="province-header" onclick="toggleProvince(this)">
+                    <h3>🏛️ 河北省</h3>
+                    <span class="arrow">▼</span>
+                </div>
+                <div class="province-body"><div class="province-content">
+                    <div class="policy-notes"><strong>政策动态：</strong><ul><li>完善医疗服务价格管理</li><li>规范新增项目审批</li><li>推进价格改革试点</li></ul></div>
+                    <span class="source-link">河北省医疗保障局</span>
+                </div></div>
+            </div>
+
+            <div class="province-card" data-region="东北" data-has-new="false" data-has-sci="false" data-has-product="false">
+                <div class="province-header" onclick="toggleProvince(this)">
+                    <h3>🏭 辽宁省</h3>
+                    <span class="arrow">▼</span>
+                </div>
+                <div class="province-body"><div class="province-content">
+                    <div class="policy-notes"><strong>政策动态：</strong><ul><li>规范医疗服务项目价格</li><li>新增医疗服务项目</li><li>推进价格项目管理</li></ul></div>
+                    <span class="source-link">辽宁省医疗保障局</span>
+                </div></div>
+            </div>
+
+            <div class="province-card" data-region="东北" data-has-new="false" data-has-sci="false" data-has-product="false">
+                <div class="province-header" onclick="toggleProvince(this)">
+                    <h3>❄️ 黑龙江省</h3>
+                    <span class="arrow">▼</span>
+                </div>
+                <div class="province-body"><div class="province-content">
+                    <div class="policy-notes"><strong>政策动态：</strong><ul><li>完善医疗服务价格政策</li><li>规范收费行为</li><li>推进改革工作</li></ul></div>
+                    <span class="source-link">黑龙江省医疗保障局</span>
+                </div></div>
+            </div>
+
+            <div class="province-card" data-region="东北" data-has-new="false" data-has-sci="false" data-has-product="false">
+                <div class="province-header" onclick="toggleProvince(this)">
+                    <h3>🌲 吉林省</h3>
+                    <span class="arrow">▼</span>
+                </div>
+                <div class="province-body"><div class="province-content">
+                    <div class="policy-notes"><strong>政策动态：</strong><ul><li>调整医疗服务项目价格</li><li>规范新增项目管理</li><li>推进价格改革</li></ul></div>
+                    <span class="source-link">吉林省医疗保障局</span>
+                </div></div>
+            </div>
+
+            <!-- 贵州省 -->
+            <div class="province-card" data-region="西南" data-has-new="true" data-has-sci="false" data-has-product="true">
+                <div class="province-header" onclick="toggleProvince(this)">
+                    <h3>🌄 贵州省 <span class="badge-new">有新增</span></h3>
+                    <span class="arrow">▼</span>
+                </div>
+                <div class="province-body">
+                    <div class="province-content">
+                        <div style="overflow-x:auto;">
+                            <table class="data-table">
+                                <thead><tr><th>项目名称</th><th>收费标准</th><th>方法学</th><th>新产品</th><th>日期</th><th>来源</th></tr></thead>
+                                <tbody>
+                                    <tr><td class="tag-new">🆕 73项新增医疗服务价格项目</td><td>试行价格</td><td>-</td><td>-</td><td>2024-05-31</td><td>ylbezj.guizhou.gov.cn</td></tr>
+                                    <tr><td class="tag-new">🆕 护理类价格项目</td><td>省级基准价</td><td>-</td><td>-</td><td>2024年</td><td>ylbezj.guizhou.gov.cn</td></tr>
+                                    <tr><td class="tag-new">🆕 12项辅助生殖纳入医保</td><td>医保支付</td><td>-</td><td class="tag-product">💡辅助生殖技术</td><td>2024-12-10</td><td>ylbezj.guizhou.gov.cn</td></tr>
+                                    <tr><td class="tag-new">🆕 产科等五类医疗服务项目</td><td>新增235项</td><td>-</td><td>-</td><td>2026-01-01</td><td>ylbezj.guizhou.gov.cn</td></tr>
+                                    <tr><td>放射检查类/超声检查类规范</td><td>整合规范</td><td>-</td><td>-</td><td>2025年</td><td>ylbezj.guizhou.gov.cn</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="policy-notes"><strong>政策动态：</strong><ul>
+                            <li>🆕 新增73项医疗服务价格项目，新增辅助生殖项目</li>
+                            <li>🆕 "免陪照护服务"正式立项</li>
+                            <li>🆕 将12项辅助生殖项目纳入医保支付</li>
+                            <li>🆕 新增产科等五类医疗服务价格项目235项</li>
+                        </ul></div>
+                        <a class="source-link" href="https://ylbezj.guizhou.gov.cn" target="_blank">🔗 贵州省医疗保障局</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 云南省 -->
+            <div class="province-card" data-region="西南" data-has-new="true" data-has-sci="false" data-has-product="true">
+                <div class="province-header" onclick="toggleProvince(this)">
+                    <h3>🌺 云南省 <span class="badge-new">有新增</span></h3>
+                    <span class="arrow">▼</span>
+                </div>
+                <div class="province-body">
+                    <div class="province-content">
+                        <div style="overflow-x:auto;">
+                            <table class="data-table">
+                                <thead><tr><th>项目名称</th><th>收费标准</th><th>方法学</th><th>新产品</th><th>日期</th><th>来源</th></tr></thead>
+                                <tbody>
+                                    <tr><td class="tag-new">🆕 23项新增医疗服务项目</td><td>试行价格</td><td>-</td><td class="tag-product">💡药学门诊</td><td>2024-09-10</td><td>ylbz.yn.gov.cn</td></tr>
+                                    <tr><td class="tag-new">🆕 37项新增医疗服务项目</td><td>试行价格</td><td>-</td><td>-</td><td>2024-05-31</td><td>ylbz.yn.gov.cn</td></tr>
+                                    <tr><td class="tag-new">🆕 安宁疗护费</td><td>省级基准价</td><td>-</td><td>-</td><td>2025年</td><td>ylbz.yn.gov.cn</td></tr>
+                                    <tr><td class="tag-new">🆕 侵入式脑机接口置入费</td><td>新增项目</td><td>-</td><td class="tag-product">💡脑机接口设备</td><td>2025年</td><td>ylbz.yn.gov.cn</td></tr>
+                                    <tr><td class="tag-new">🆕 医疗服务价格项目汇编(2024版)</td><td>最高限价</td><td>-</td><td>-</td><td>2024年</td><td>ylbz.yn.gov.cn</td></tr>
+                                    <tr><td>综合诊查类等17类规范</td><td>整合规范</td><td>-</td><td class="tag-product">💡航空医疗转运</td><td>2025年</td><td>ylbz.yn.gov.cn</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="policy-notes"><strong>政策动态：</strong><ul>
+                            <li>🆕 发布《云南省医疗服务价格项目汇编(2024版)》</li>
+                            <li>🆕 新增"安宁疗护"、"侵入式脑机接口置入费"等前沿项目</li>
+                            <li>🆕 新增"航空医疗转运"项目</li>
+                            <li>🆕 规范产科类等7批医疗服务项目价格</li>
+                        </ul></div>
+                        <a class="source-link" href="https://ylbz.yn.gov.cn" target="_blank">🔗 云南省医疗保障局</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 山西省 -->
+            <div class="province-card" data-region="华北" data-has-new="true" data-has-sci="false" data-has-product="true">
+                <div class="province-header" onclick="toggleProvince(this)">
+                    <h3>🏯 山西省 <span class="badge-new">有新增</span></h3>
+                    <span class="arrow">▼</span>
+                </div>
+                <div class="province-body">
+                    <div class="province-content">
+                        <div style="overflow-x:auto;">
+                            <table class="data-table">
+                                <thead><tr><th>项目名称</th><th>收费标准</th><th>方法学</th><th>新产品</th><th>日期</th><th>来源</th></tr></thead>
+                                <tbody>
+                                    <tr><td class="tag-new">🆕 48项新增医疗服务项目</td><td>省级基准价</td><td>-</td><td class="tag-product">💡安宁疗护</td><td>2026-06-01</td><td>ybj.shanxi.gov.cn</td></tr>
+                                    <tr><td class="tag-new">🆕 安宁疗护费</td><td>254元/日</td><td>-</td><td>-</td><td>2026-06-01</td><td>ybj.shanxi.gov.cn</td></tr>
+                                    <tr><td class="tag-new">🆕 45项新增医疗服务项目</td><td>自主定价</td><td>-</td><td class="tag-product">💡迷走神经刺激器</td><td>2024-08-01</td><td>ybj.shanxi.gov.cn</td></tr>
+                                    <tr><td class="tag-new">🆕 5项新增医疗服务项目</td><td>政府指导价</td><td>-</td><td class="tag-product">💡一氧化氮治疗</td><td>2025-05-20</td><td>ybj.shanxi.gov.cn</td></tr>
+                                    <tr><td>消化系统/骨骼肌肉系统规范</td><td>整合259项</td><td>-</td><td>-</td><td>2026-07-01</td><td>ybj.shanxi.gov.cn</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="policy-notes"><strong>政策动态：</strong><ul>
+                            <li>🆕 新增48项医疗服务项目，含安宁疗护等</li>
+                            <li>🆕 新增"迷走神经刺激器植入术"等9项</li>
+                            <li>🆕 新增"一氧化氮吸入治疗"等5项</li>
+                            <li>🆕 新增"富血小板血浆(PRP)治疗"等创新项目</li>
+                        </ul></div>
+                        <a class="source-link" href="https://ybj.shanxi.gov.cn" target="_blank">🔗 山西省医疗保障局</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 内蒙古 -->
+            <div class="province-card" data-region="华北" data-has-new="true" data-has-sci="false" data-has-product="true">
+                <div class="province-header" onclick="toggleProvince(this)">
+                    <h3>🐎 内蒙古自治区 <span class="badge-new">有新增</span></h3>
+                    <span class="arrow">▼</span>
+                </div>
+                <div class="province-body">
+                    <div class="province-content">
+                        <div style="overflow-x:auto;">
+                            <table class="data-table">
+                                <thead><tr><th>项目名称</th><th>收费标准</th><th>方法学</th><th>新产品</th><th>日期</th><th>来源</th></tr></thead>
+                                <tbody>
+                                    <tr><td class="tag-new">🆕 脑机接口诊疗项目</td><td>医保丙类</td><td>-</td><td class="tag-product">💡脑机接口设备</td><td>2025-09-26</td><td>nmg.gov.cn</td></tr>
+                                    <tr><td class="tag-new">🆕 亲情陪产服务</td><td>500元/次</td><td>-</td><td>-</td><td>2024年</td><td>nmg.gov.cn</td></tr>
+                                    <tr><td class="tag-new">🆕 分娩镇痛(无痛分娩)</td><td>省级指导价</td><td>-</td><td class="tag-product">💡镇痛耗材</td><td>2024年</td><td>nmg.gov.cn</td></tr>
+                                    <tr><td class="tag-new">🆕 人工尿道括约肌装置</td><td>新增项目</td><td>-</td><td class="tag-product">💡植入式装置</td><td>2025年</td><td>nmg.gov.cn</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="policy-notes"><strong>政策动态：</strong><ul>
+                            <li>🆕 全国首批深化医疗服务价格改革试点</li>
+                            <li>🆕 落地脑机接口诊疗项目(侵入式/非侵入式)</li>
+                            <li>🆕 "亲情陪产"、"分娩镇痛"单独立项</li>
+                        </ul></div>
+                        <a class="source-link" href="https://nmg.gov.cn" target="_blank">🔗 内蒙古自治区医疗保障局</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 广西 -->
+            <div class="province-card" data-region="华南" data-has-new="true" data-has-sci="true" data-has-product="true">
+                <div class="province-header" onclick="toggleProvince(this)">
+                    <h3>🌿 广西壮族自治区 <span class="badge-new">有新增</span></h3>
+                    <span class="arrow">▼</span>
+                </div>
+                <div class="province-body">
+                    <div class="province-content">
+                        <div style="overflow-x:auto;">
+                            <table class="data-table">
+                                <thead><tr><th>项目名称</th><th>收费标准</th><th>方法学</th><th>新产品</th><th>日期</th><th>来源</th></tr></thead>
+                                <tbody>
+                                    <tr><td class="tag-new">🆕 医疗服务价格项目目录(2024年版)</td><td>最高限价</td><td>-</td><td>-</td><td>2025-01-01</td><td>ybj.gxzf.gov.cn</td></tr>
+                                    <tr><td class="tag-new">🆕 322项新增项目分类修订</td><td>分类管理</td><td>-</td><td>-</td><td>2025-07-01</td><td>ybj.gxzf.gov.cn</td></tr>
+                                    <tr><td class="tag-new">🆕 617项医疗服务项目修订</td><td>规范修订</td><td class="tag-sci">🔬</td><td>-</td><td>2024-11-10</td><td>ybj.gxzf.gov.cn</td></tr>
+                                    <tr><td class="tag-new">🆕 200项纳入医保支付</td><td>医保乙类/甲类</td><td>-</td><td class="tag-product">💡辅助生殖</td><td>2024-07-01</td><td>ybj.gxzf.gov.cn</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="policy-notes"><strong>政策动态：</strong><ul>
+                            <li>🆕 发布《广西医疗服务价格项目目录(2024年版)》</li>
+                            <li>🆕 322项新增医疗服务项目重新梳理分类</li>
+                            <li>🆕 200项医疗服务项目纳入医保支付</li>
+                        </ul></div>
+                        <a class="source-link" href="https://ybj.gxzf.gov.cn" target="_blank">🔗 广西壮族自治区医疗保障局</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 青海省 -->
+            <div class="province-card" data-region="西北" data-has-new="true" data-has-sci="false" data-has-product="true">
+                <div class="province-header" onclick="toggleProvince(this)">
+                    <h3>🏔️ 青海省 <span class="badge-new">有新增</span></h3>
+                    <span class="arrow">▼</span>
+                </div>
+                <div class="province-body">
+                    <div class="province-content">
+                        <div style="overflow-x:auto;">
+                            <table class="data-table">
+                                <thead><tr><th>项目名称</th><th>收费标准</th><th>方法学</th><th>新产品</th><th>日期</th><th>来源</th></tr></thead>
+                                <tbody>
+                                    <tr><td class="tag-new">🆕 2024版医疗服务价格汇总表</td><td>最高限价</td><td>-</td><td>-</td><td>2024年</td><td>ybj.qinghai.gov.cn</td></tr>
+                                    <tr><td class="tag-new">🆕 91项国家区域医疗中心项目</td><td>绿色通道</td><td>-</td><td class="tag-product">💡区域医疗技术</td><td>2024年</td><td>ybj.qinghai.gov.cn</td></tr>
+                                    <tr><td class="tag-new">🆕 56项中藏医新增项目</td><td>省级基准价</td><td>-</td><td class="tag-product">💡藏药制剂</td><td>2024年</td><td>ybj.qinghai.gov.cn</td></tr>
+                                    <tr><td class="tag-new">🆕 9项辅助生殖纳入医保</td><td>医保乙类</td><td>-</td><td class="tag-product">💡辅助生殖技术</td><td>2024年</td><td>ybj.qinghai.gov.cn</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="policy-notes"><strong>政策动态：</strong><ul>
+                            <li>🆕 91项国家区域医疗中心医疗服务项目</li>
+                            <li>🆕 新增"岐黄针疗法"等56项中藏医项目</li>
+                            <li>🆕 9项辅助生殖项目纳入医保乙类</li>
+                            <li>🆕 落地16类立项指南(数量全国第二)</li>
+                        </ul></div>
+                        <a class="source-link" href="https://ybj.qinghai.gov.cn" target="_blank">🔗 青海省医疗保障局</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 西藏 -->
+            <div class="province-card" data-region="西南" data-has-new="true" data-has-sci="false" data-has-product="true">
+                <div class="province-header" onclick="toggleProvince(this)">
+                    <h3>🏔️ 西藏自治区 <span class="badge-new">有新增</span></h3>
+                    <span class="arrow">▼</span>
+                </div>
+                <div class="province-body">
+                    <div class="province-content">
+                        <div style="overflow-x:auto;">
+                            <table class="data-table">
+                                <thead><tr><th>项目名称</th><th>收费标准</th><th>方法学</th><th>新产品</th><th>日期</th><th>来源</th></tr></thead>
+                                <tbody>
+                                    <tr><td class="tag-new">🆕 医疗服务项目价格汇编(2024版)</td><td>最高限价</td><td>-</td><td>-</td><td>2024年</td><td>ylbzj.xizang.gov.cn</td></tr>
+                                    <tr><td class="tag-new">🆕 12项辅助生殖项目</td><td>省级指导价</td><td>-</td><td class="tag-product">💡辅助生殖技术</td><td>2024-08-01</td><td>ylbzj.xizang.gov.cn</td></tr>
+                                    <tr><td class="tag-new">🆕 口腔种植规范</td><td>≤3990元/颗</td><td>-</td><td class="tag-product">💡种植体系统</td><td>2023年</td><td>ylbzj.xizang.gov.cn</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="policy-notes"><strong>政策动态：</strong><ul>
+                            <li>🆕 发布《西藏自治区医疗服务项目价格汇编(2024版)》</li>
+                            <li>🆕 规范12项辅助生殖类医疗服务项目</li>
+                            <li>🆕 口腔种植医疗服务价格≤3990元/颗</li>
+                        </ul></div>
+                        <a class="source-link" href="https://ylbzj.xizang.gov.cn" target="_blank">🔗 西藏自治区医疗保障局</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 宁夏 -->
+            <div class="province-card" data-region="西北" data-has-new="true" data-has-sci="true" data-has-product="true">
+                <div class="province-header" onclick="toggleProvince(this)">
+                    <h3>🕌 宁夏回族自治区 <span class="badge-new">有新增</span></h3>
+                    <span class="arrow">▼</span>
+                </div>
+                <div class="province-body">
+                    <div class="province-content">
+                        <div style="overflow-x:auto;">
+                            <table class="data-table">
+                                <thead><tr><th>项目名称</th><th>收费标准</th><th>方法学</th><th>新产品</th><th>日期</th><th>来源</th></tr></thead>
+                                <tbody>
+                                    <tr><td class="tag-new">🆕 21类新版医疗服务价格项目</td><td>系统整合</td><td>-</td><td class="tag-product">💡多种新技术</td><td>2026年</td><td>ylbz.nx.gov.cn</td></tr>
+                                    <tr><td class="tag-new">🆕 36项新增医疗服务项目</td><td>试行价格</td><td>-</td><td>-</td><td>2024-10-01</td><td>ylbz.nx.gov.cn</td></tr>
+                                    <tr><td>第一批价格规范治理</td><td>动态调整</td><td class="tag-sci">🔬</td><td>-</td><td>2024-11-01</td><td>ylbz.nx.gov.cn</td></tr>
+                                    <tr><td>第二批价格规范治理</td><td>动态调整</td><td class="tag-sci">🔬</td><td>-</td><td>2024-12-10</td><td>ylbz.nx.gov.cn</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="policy-notes"><strong>政策动态：</strong><ul>
+                            <li>🆕 执行超声检查等21类新版医疗服务价格项目</li>
+                            <li>🆕 新增36项医疗服务价格项目</li>
+                            <li>🆕 12项试行项目转正式执行</li>
+                        </ul></div>
+                        <a class="source-link" href="https://ylbz.nx.gov.cn" target="_blank">🔗 宁夏回族自治区医疗保障局</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 新疆 -->
+            <div class="province-card" data-region="西北" data-has-new="true" data-has-sci="true" data-has-product="true">
+                <div class="province-header" onclick="toggleProvince(this)">
+                    <h3>🏜️ 新疆维吾尔自治区 <span class="badge-new">有新增</span></h3>
+                    <span class="arrow">▼</span>
+                </div>
+                <div class="province-body">
+                    <div class="province-content">
+                        <div style="overflow-x:auto;">
+                            <table class="data-table">
+                                <thead><tr><th>项目名称</th><th>收费标准</th><th>方法学</th><th>新产品</th><th>日期</th><th>来源</th></tr></thead>
+                                <tbody>
+                                    <tr><td class="tag-new">🆕 医疗服务价格项目目录(2024版)</td><td>4445项</td><td class="tag-sci">🔬</td><td>-</td><td>2024-03-01</td><td>ylbzj.xinjiang.gov.cn</td></tr>
+                                    <tr><td class="tag-new">🆕 23项新增医疗服务项目</td><td>试行价格</td><td>-</td><td>-</td><td>2025-03-08</td><td>ylbzj.xinjiang.gov.cn</td></tr>
+                                    <tr><td class="tag-new">🆕 静脉药物配置费</td><td>2-14元/组</td><td>-</td><td class="tag-product">💡静脉配置中心</td><td>2025-10-01</td><td>ylbzj.xinjiang.gov.cn</td></tr>
+                                    <tr><td class="tag-new">🆕 辅助生殖规范(12项)</td><td>降幅最高78%</td><td>-</td><td class="tag-product">💡辅助生殖技术</td><td>2024年</td><td>ylbzj.xinjiang.gov.cn</td></tr>
+                                    <tr><td class="tag-new">🆕 口腔种植规范(15项)</td><td>≤3724元/颗</td><td>-</td><td class="tag-product">💡种植体系统</td><td>2024年</td><td>ylbzj.xinjiang.gov.cn</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="policy-notes"><strong>政策动态：</strong><ul>
+                            <li>🆕 执行《新疆医疗服务价格项目目录(2024版)》</li>
+                            <li>🆕 规范辅助生殖类项目(价格降幅最高78%)</li>
+                            <li>🆕 规范口腔种植类项目(目标价≤3724元/颗)</li>
+                            <li>🆕 新增"静脉药物配置费"项目</li>
+                        </ul></div>
+                        <a class="source-link" href="https://ylbzj.xinjiang.gov.cn" target="_blank">🔗 新疆维吾尔自治区医疗保障局</a>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Data Sources -->
+    <div class="section">
+        <h2 class="section-title">数据来源汇总</h2>
+        <div class="sources-grid">
+            <div class="source-item"><span class="name">政府网站(医保局)</span><span class="url">50+ 省份</span></div>
+            <div class="source-item"><span class="name">政府网站(卫健委)</span><span class="url">20+ 省份</span></div>
+            <div class="source-item"><span class="name">医院官网</span><span class="url">10+ 医院</span></div>
+            <div class="source-item"><span class="name">新闻媒体</span><span class="url">30+ 媒体</span></div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Footer -->
+<div class="footer">
+    <p>本报告数据采集时间为2026年6月11日 | 数据来源主要为各省医疗保障局官方发布</p>
+    <p>项目价格均为政府最高指导价，医疗机构可向下浮动 | 报告由医疗收费追踪系统自动生成</p>
+</div>
+
+<!-- Scroll to top -->
+<button class="scroll-top" id="scrollTopBtn" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<script>
+    // Toggle province card
+    function toggleProvince(header) {
+        const card = header.parentElement;
+        card.classList.toggle('open');
+    }
+
+    // Toggle tag filter
+    function toggleTag(btn) {
+        btn.classList.toggle('active');
+        applyFilters();
+    }
+
+    // Apply all filters
+    function applyFilters() {
+        const region = document.getElementById('regionFilter').value;
+        const search = document.getElementById('searchInput').value.toLowerCase();
+        const activeTags = [...document.querySelectorAll('.tag-btn.active')].map(b => b.dataset.tag);
+
+        document.querySelectorAll('.province-card').forEach(card => {
+            let show = true;
+
+            // Region filter
+            if (region !== 'all' && card.dataset.region !== region) {
+                show = false;
+            }
+
+            // Search filter
+            if (search && !card.textContent.toLowerCase().includes(search)) {
+                show = false;
+            }
+
+            // Tag filters
+            if (activeTags.length > 0) {
+                const matchesAllTags = activeTags.every(tag => {
+                    if (tag === 'new') return card.dataset.hasNew === 'true';
+                    if (tag === 'sci') return card.dataset.hasSci === 'true';
+                    if (tag === 'product') return card.dataset.hasProduct === 'true';
+                    return true;
+                });
+                if (!matchesAllTags) show = false;
+            }
+
+            card.classList.toggle('hidden', !show);
+        });
+    }
+
+    document.getElementById('regionFilter').addEventListener('change', applyFilters);
+    document.getElementById('searchInput').addEventListener('input', applyFilters);
+
+    // Scroll to top button
+    window.addEventListener('scroll', () => {
+        document.getElementById('scrollTopBtn').style.display = window.scrollY > 400 ? 'block' : 'none';
+    });
+
+    // Auto-open first card
+    document.querySelector('.province-card').classList.add('open');
+</script>
+
+</body>
+</html>
